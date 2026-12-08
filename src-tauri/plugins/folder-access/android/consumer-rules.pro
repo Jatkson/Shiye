@@ -1,0 +1,1 @@
+-keep class dev.prompt2app.shiye.folder.** { *; }

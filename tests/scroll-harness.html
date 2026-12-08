@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Scroll Harness</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <pre id="result"></pre>
+    <script type="module">
+      import { h, sheet } from "/src/ui.ts";
+
+      const groups = Array.from({ length: 9 }, (_, i) =>
+        h(
+          "section",
+          { class: "group" },
+          h("h2", {}, `设置分组 ${i + 1}`),
+          h("p", { class: "muted" }, "这是一段用于制造溢出内容的设置说明。".repeat(4)),
+          h("button", { class: "btn plain", type: "button" }, "测试按钮"),
+        ),
+      );
+      const settings = sheet("阅读设置", h("div", { class: "form" }, ...groups));
+      settings.root.classList.add("reader-settings-sheet");
+
+      setTimeout(() => {
+        const body = document.querySelector(".sheet-body");
+        const before = {
+          clientHeight: body.clientHeight,
+          scrollHeight: body.scrollHeight,
+          scrollTop: body.scrollTop,
+          touchAction: getComputedStyle(body).touchAction,
+        };
+        const touchEvent = (type, y, touches) => {
+          const event = new Event(type, { bubbles: true, cancelable: true });
+          Object.defineProperty(event, "touches", { value: touches });
+          Object.defineProperty(event, "targetTouches", { value: touches });
+          Object.defineProperty(event, "changedTouches", { value: touches });
+          body.dispatchEvent(event);
+        };
+        touchEvent("touchstart", 700, [{ identifier: 41, clientX: 200, clientY: 700 }]);
+        let y = 660;
+        const move = () => {
+          touchEvent("touchmove", y, [{ identifier: 41, clientX: 200, clientY: y }]);
+          y -= 40;
+          if (y >= 300) return setTimeout(move, 20);
+          touchEvent("touchend", 300, []);
+          setTimeout(() => {
+            document.getElementById("result").textContent = JSON.stringify(
+              { ...before, afterDragAndInertia: body.scrollTop },
+              null,
+              2,
+            );
+          }, 500);
+        };
+        setTimeout(move, 20);
+      }, 300);
+    </script>
+  </body>
+</html>

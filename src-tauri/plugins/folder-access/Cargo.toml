@@ -1,0 +1,14 @@
+[package]
+name = "tauri-plugin-folder-access"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "拾页：Android 文件夹选择与读取（存储访问框架 SAF）"
+links = "tauri-plugin-folder-access"
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }
